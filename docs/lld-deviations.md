@@ -1,0 +1,18 @@
+# LLD deviations
+
+Where the LLD (v0.1.1) and the vendored BFF Swagger (`docs/api/signup-bff.swagger.yaml`) disagree, the Swagger wins. Pins: `docs/api/SHA256SUMS`.
+
+| # | LLD says | Swagger says | What to do |
+|---|---|---|---|
+| 1 | `SlugRules` has `minLength`/`maxLength` | SB-1 `slug_rules` wire keys are `min`, `max`, `pattern` | Mapper reads `min`/`max`; domain keeps the LLD names. `noDoubleHyphen` is not on the wire: keep it as a domain constant |
+| 2 | `PasswordPolicy`: `minLength`, `maxLength`, `requireClasses`, `notEmail` | Wire: `min_length`, `max_length`, `require_classes`, `not_email` | Snake → camel in `mappers.ts` |
+| 3 | `400` returns one sentence, first bad field only | Problem schema has `validationErrors[] {field, message}` | Map `validationErrors` to per-field errors when present (field → form control), else fall back to the single sentence in the ErrorSummary. Never echo values |
+| 4 | SB-5 answers: `201`, `202 provisioning`, `409 SLUG_TAKEN`, declined charge "code TBC" | SB-5 also has **`202` with `status: payment_action_required`** (`action.type: "3ds"`, `action.client_secret`, `expires_at`), **`410 CHARGE_EXPIRED`**, **`422 PAYMENT_DECLINED`** (+ top-level `decline_reason`), `413`, `503` (retry same body after `Retry-After`) | Add outcomes `paymentActionRequired`, `chargeExpired` → `startAgain`, `paymentDeclined` (use `decline_reason` only to pick a safe message key). 3-D Secure: `PaymentPort.confirmAction(clientSecret)`, then re-POST the same body with a **fresh CAPTCHA token** (never re-send automatically). Add machine states/transitions and tests. The paid flow stays behind `signup.paid.enabled` |
+| 5 | `403` = `CSRF_INVALID` and/or `CAPTCHA_FAILED` | Both are `403` (distinguish by `errorCode`) | Classify by `errorCode`, case-insensitive; unknown `403` → `tryAgain` |
+| 6 | SB-5 `404` means "switched off" | `404` on SB-5 is not documented in the Swagger (the LLD says it is built-but-off) | Keep the LLD behaviour (`paidDisabled`), mark the fixture as "not in Swagger" in the contract test |
+| 7 | SB-3 returns `{status, poll_after_ms}` | `StatusResponse` also has `message` and `action`; after 15 min of `provisioning` the status becomes `failed` | Map both; `failed` → `startAgain(failed)` |
+| 8 | `slug` is always sent by the page | `slug` is optional in both request bodies | Keep "always send" (LLD §7.4) |
+| 9 | `email_verification_sent`, `next` in 201/202 | Present on `TrialSignupResponse` and `PaidSignupResponse` | Use `email_verification_sent: false` → A1.5 "email not sent" variant (LLD §8.2). Default to `true` only when the field is absent |
+| 10 | Plan codes from SB-1 | `plan` enum is `starter`, `pro`, `enterprise` | `validatePlan`/`planFromQuery` use SB-1 `plans[]`; the contract test asserts SB-1 codes ⊆ this enum |
+| 11 | SB-1 / SB-3 rate limit text | 20 sessions/IP/h, 3 signups/IP/h, 5 attempts/email/24h, 60 polls/session/min | Use these numbers in comments and tests only; the UI reads `Retry-After` / `retry_after_seconds` |
+| 12 | Body < 16 KB | `413` documented on SB-2 | Treat `413` as `unexpected` → `tryAgain` |
