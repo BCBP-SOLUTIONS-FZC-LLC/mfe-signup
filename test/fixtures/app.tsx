@@ -86,12 +86,13 @@ export function createHarness(o: AppOptions = {}) {
     token: () => (o.captchaFails ? Promise.reject(new Error('blocked')) : Promise.resolve((rec.captchaTokens.push(`cap-${++n}`), `cap-${n}`))),
     reset: () => void rec.resets++,
   }
+  const cardListeners = new Set<(s: { complete: boolean; error?: string }) => void>()
   const payment: PaymentPort = {
     mount: () => Promise.resolve(),
-    onChange: () => () => undefined,
+    onChange: (cb) => (cardListeners.add(cb), () => void cardListeners.delete(cb)),
     createToken: () => Promise.resolve('tok_test'),
     confirmAction: () => Promise.resolve(true),
-    clear: () => undefined,
+    clear: () => void rec.telemetry.push('card:cleared'),
     unmount: () => undefined,
     ...o.payment,
   }
@@ -119,7 +120,7 @@ export function createHarness(o: AppOptions = {}) {
     },
     clock: { now: o.now ?? (() => clock) },
   }
-  return { platform, services, rec, state, setScenario: (sc: string) => void (scenario = sc), advanceClock: (ms: number) => void (clock += ms) }
+  return { platform, services, rec, state, cardComplete: (complete = true) => cardListeners.forEach((l) => l({ complete })), setScenario: (sc: string) => void (scenario = sc), advanceClock: (ms: number) => void (clock += ms) }
 }
 
 export function renderApp(o: AppOptions = {}) {
@@ -142,6 +143,7 @@ export function renderApp(o: AppOptions = {}) {
     rec,
     platform,
     state,
+    cardComplete: h.cardComplete,
     setScenario: h.setScenario,
     advanceClock: h.advanceClock,
     posts: () => rec.requests.filter((r) => r.method === 'POST'),

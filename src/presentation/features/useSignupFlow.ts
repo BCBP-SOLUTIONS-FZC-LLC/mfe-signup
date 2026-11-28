@@ -77,6 +77,12 @@ export function useSignupFlow() {
     }
   }, [state, s, deliver])
 
+  // A declined card: the card element is cleared so the user types another one (LLD §7.6).
+  const declined = state.name === 'form' && state.notice?.key === 'outcomes.paymentDeclined'
+  useEffect(() => {
+    if (declined) s.payment.clear()
+  }, [declined, state, s.payment])
+
   // A1.9 "wait": the screen counts down and enables its button at zero; the button sends `waitElapsed`.
 
   // `INVALID_STATE` with retry_after_ms: the form's submit stays disabled until it elapses (see `retryReady`).
