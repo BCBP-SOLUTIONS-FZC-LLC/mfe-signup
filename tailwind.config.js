@@ -30,6 +30,8 @@ export default {
           'accent-coral-soft': 'var(--aura-accent-coral-soft)',
           'accent-amber': 'var(--aura-accent-amber)',
           'accent-amber-soft': 'var(--aura-accent-amber-soft)',
+          'primary-ink': 'var(--aura-primary-ink)',
+          'error-ink': 'var(--aura-error-ink)',
           hover: 'var(--aura-hover)',
           input: 'var(--aura-input)',
         },

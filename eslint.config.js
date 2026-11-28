@@ -5,6 +5,19 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+const SDK = '@bcbp-solutions-fzc-llc/frontend-sdk'
+const HOST_ONLY = [
+  ['security', ['installTrustedTypesPolicy']],
+  ['config', ['loadRuntimeConfig', 'setRuntimeConfig']],
+  ['core', ['initializeCore']],
+  ['tracing', ['initializeTracing']],
+  ['logging', ['initializeLogging']],
+  ['metrics', ['initializeMetrics', 'startWebVitals']],
+  ['i18n', ['initializeI18n']],
+  ['flags', ['setFlagProvider']],
+  ['react', ['installGlobalErrorHandlers']],
+].map(([sub, importNames]) => ({ name: `${SDK}/${sub}`, importNames, message: 'Host-only SDK function: call it from src/app/bootstrap only.' }))
+
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'node_modules'] },
   ...tseslint.configs.recommended,
@@ -15,6 +28,12 @@ export default tseslint.config(
     rules: { ...reactHooks.configs.recommended.rules },
   },
   { files: ['src/**/*.{ts,tsx}'], ...platform.configs.recommended },
+  {
+    // The SDK's host-only functions are called from app/bootstrap only (LLD §3.2, platform LLD §5.1).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/app/bootstrap/**'],
+    rules: { 'no-restricted-imports': ['error', { paths: HOST_ONLY }] },
+  },
   {
     files: ['**/*.{js,mjs}', '.github/**/*.{js,mjs}', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },

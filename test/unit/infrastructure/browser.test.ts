@@ -169,6 +169,18 @@ describe('Turnstile adapter', () => {
     await expect(a).rejects.toThrow('superseded')
     expect(await b).toBe('tok-2')
   })
+  it('an expired callback is ignored; a timeout callback rejects the token', async () => {
+    fakeScripts('load')
+    const t = install()
+    const c = createTurnstile()
+    await c.ready('site')
+    t.opts()['expired-callback']!()
+    const p = c.token()
+    await Promise.resolve()
+    await Promise.resolve()
+    t.opts()['timeout-callback']!()
+    await expect(p).rejects.toThrow('timeout')
+  })
   it('a blocked script makes it unavailable: ready() is false and token() rejects', async () => {
     fakeScripts('error')
     const c = createTurnstile()
@@ -193,5 +205,19 @@ describe('payment placeholder while paid is off', () => {
     expect(await unavailablePayment.confirmAction('x')).toBe(false)
     unavailablePayment.clear()
     unavailablePayment.unmount()
+  })
+})
+
+describe('colour scheme', () => {
+  it('sets data-theme from the browser preference and follows changes', async () => {
+    const { followColorScheme } = await import('../../../src/infrastructure/browser/browser')
+    let listener: () => void = () => undefined
+    const query = { matches: true, addEventListener: (_: string, cb: () => void) => (listener = cb) }
+    rs.spyOn(window, 'matchMedia').mockReturnValue(query as never)
+    followColorScheme()
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    query.matches = false
+    listener()
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
 })

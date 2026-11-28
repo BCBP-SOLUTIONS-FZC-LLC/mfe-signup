@@ -16,6 +16,3 @@ tar -C dist -czf "${ASSET_NAME}" .
 sha256sum "${ASSET_NAME}" > "${ASSET_NAME}.sha256"
 echo "${ASSET_NAME}" > release-asset.name
 echo "  ✔  ${ASSET_NAME}"
-# web-shell's manifest entry for this build (entry, version, ownerDomain, sha384 integrity).
-cp dist/remote-manifest-entry.json "mfe-signup_${RELEASE_TAG}_remote-manifest-entry.json"
-cat dist/remote-manifest-entry.json

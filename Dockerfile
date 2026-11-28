@@ -40,6 +40,7 @@ USER 0
 RUN apk upgrade --no-cache
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/security.d/csp.conf /etc/nginx/security.d/csp.conf
 COPY nginx/security-headers.conf nginx/document-headers.conf /etc/nginx/
 # 101 is the nginx user in nginxinc/nginx-unprivileged. A name fails Hadolint DL3066.
 COPY --from=builder --chown=101:101 /app/dist /usr/share/nginx/html

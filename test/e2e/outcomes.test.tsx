@@ -271,3 +271,33 @@ describe('refusals', () => {
     await waitFor(() => expect(screen.getByLabelText('Password')).toHaveValue(''))
   })
 })
+
+describe('provisioning poll failures (SB-3)', () => {
+  const status = (res: MockResponse) => (r: MockRequest) => (r.path.endsWith('/status') ? res : undefined)
+  const waitHeading = (name: string) => waitFor(() => expect(screen.getByRole('heading', { name })).toBeInTheDocument(), { timeout: 5000 })
+
+  it('401 while polling → Start again', async () => {
+    renderApp({ scenario: 'provisioning', intercept: status(problem(401, 'SESSION_EXPIRED')) })
+    await fillAndSubmit(userEvent.setup())
+    await waitHeading('Your sign-up session ended')
+  }, 15000)
+
+  it('404 while polling → Start again', async () => {
+    renderApp({ scenario: 'provisioning', intercept: status(problem(404, 'SIGNUP_NOT_FOUND')) })
+    await fillAndSubmit(userEvent.setup())
+    await waitHeading('Your sign-up session ended')
+  }, 15000)
+
+  it('500 while polling → A1.10 with the trace id', async () => {
+    renderApp({ scenario: 'provisioning', intercept: status(problem(500, 'INTERNAL')) })
+    await fillAndSubmit(userEvent.setup())
+    await waitHeading('Something went wrong')
+    expect(screen.getByText('Reference: trace-xyz')).toBeInTheDocument()
+  }, 15000)
+
+  it('a malformed status keeps the page out of a loop: unexpected → A1.10', async () => {
+    renderApp({ scenario: 'provisioning', intercept: status({ status: 200, headers: { 'content-type': 'application/json' }, body: { status: 'weird' } }) })
+    await fillAndSubmit(userEvent.setup())
+    await waitHeading('Something went wrong')
+  }, 15000)
+})

@@ -34,8 +34,10 @@ We follow responsible disclosure. Reporters will be credited in release notes un
 
 ## Scope
 
-Areas of particular sensitivity in this remote:
+Areas of particular sensitivity in this app:
 
-- **Sign-in origin** — `auth.signInUrl` in the environment's `/config/runtime.json` is where standalone logout sends the browser (validated by the SDK: `https`, or `http` only for local, dev and test). Nothing environment-specific is compiled in.
-- **Module Federation** — this build exposes `./App` as `me`. The host executes that module in the host origin.
+- **Sign-in origin** — `auth.signInUrl` in the environment's `/config/runtime.json` is where the sign-up page sends a prospect to sign in (validated at start-up as an `https` URL). Nothing environment-specific is compiled in.
+- **Third-party scripts** — Cloudflare Turnstile always, Stripe only where paid sign-up is on. They run in this page's origin, are loaded only through the `signup-third-party` Trusted Types policy from two fixed URLs, and are the only reason this host's CSP differs from the app's.
+- **Password handling** — the password is held in memory only, never logged, stored or put in a URL, and is sent once, in the sign-up request body over TLS.
+- **Anti-enumeration** — `EMAIL_UNAVAILABLE` and `TRIAL_NOT_ELIGIBLE` must stay indistinguishable (one screen, one metric label).
 - **Build-time configuration** — `PUBLIC_*` values are compiled into the static bundle and are public in the browser.

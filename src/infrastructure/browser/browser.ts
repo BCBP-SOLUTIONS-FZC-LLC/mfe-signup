@@ -46,3 +46,11 @@ export function stripUnknownQuery(): void {
   }
   if (changed) window.history.replaceState(window.history.state, '', `${window.location.pathname}${q.size ? `?${q}` : ''}${window.location.hash}`)
 }
+
+/** The page has no theme picker: it follows the browser's colour scheme (`data-theme` drives the Aura tokens). */
+export function followColorScheme(): void {
+  const query = window.matchMedia('(prefers-color-scheme: dark)')
+  const apply = () => document.documentElement.setAttribute('data-theme', query.matches ? 'dark' : 'light')
+  apply()
+  query.addEventListener('change', apply)
+}

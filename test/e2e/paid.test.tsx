@@ -125,3 +125,11 @@ describe('Subscribe now (SB-5)', () => {
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', 'https://app.example.com/t/acme-corp-9/')
   })
 })
+
+describe('3-D Secure edge', () => {
+  it('a confirmation that throws is treated as not completed', async () => {
+    const app = renderApp({ options: PAID, scenario: 'paid-3ds', payment: { confirmAction: () => Promise.reject(new Error('stripe down')) } })
+    await fillPaid(app, userEvent.setup())
+    await screen.findByText('Your card was declined. Nothing was charged and nothing was created.')
+  })
+})
