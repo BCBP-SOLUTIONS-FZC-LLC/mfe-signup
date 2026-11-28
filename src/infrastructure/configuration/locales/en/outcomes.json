@@ -6,6 +6,7 @@
   "outcomes.staleTerms": "The terms have changed — please review and accept again.",
   "outcomes.rateLimited": "Please wait a moment",
   "outcomes.sessionEnded": "Your sign-up session ended",
+  "outcomes.sessionRefreshed": "Your session timed out. We've refreshed it — press the button again.",
   "outcomes.captchaFailed": "We couldn't verify you're human — try again.",
   "outcomes.tryAgain": "Something went wrong",
   "outcomes.paidDisabled": "Paid sign-up isn't available yet — start a free trial instead.",
