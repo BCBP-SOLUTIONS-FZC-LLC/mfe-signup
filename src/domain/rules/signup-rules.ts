@@ -10,13 +10,16 @@ const bad = <F extends string>(failure: F): Result<never, F> => ({ ok: false, fa
 
 const CONTROL = /\p{Cc}/u
 
+/** The page's field limits (the BFF's, narrower than IAM's; the contract tripwire compares them with the pinned IAM Swagger, LLD §15). */
+export const LIMITS = { companyMin: 2, companyMax: 100, nameMax: 100, emailMax: 254 } as const
+
 export function validateCompanyName(v: string): Result<string, 'required' | 'too-short' | 'too-long' | 'control-chars'> {
   const t = v.trim()
   if (t === '') return bad('required')
   if (CONTROL.test(t)) return bad('control-chars')
   const len = [...t].length
-  if (len < 2) return bad('too-short')
-  if (len > 100) return bad('too-long')
+  if (len < LIMITS.companyMin) return bad('too-short')
+  if (len > LIMITS.companyMax) return bad('too-long')
   return ok(t)
 }
 
@@ -54,14 +57,14 @@ export function validatePersonName(v: string): Result<string, 'required' | 'too-
   const t = v.trim()
   if (t === '') return bad('required')
   if (CONTROL.test(t)) return bad('control-chars')
-  if ([...t].length > 100) return bad('too-long')
+  if ([...t].length > LIMITS.nameMax) return bad('too-long')
   return ok(t)
 }
 
 export function validateWorkEmail(v: string): Result<string, 'required' | 'too-long' | 'invalid'> {
   const t = v.trim()
   if (t === '') return bad('required')
-  if (t.length > 254) return bad('too-long')
+  if (t.length > LIMITS.emailMax) return bad('too-long')
   if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(t)) return bad('invalid')
   return ok(t)
 }

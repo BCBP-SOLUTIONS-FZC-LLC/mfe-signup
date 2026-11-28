@@ -1,0 +1,9 @@
+{
+  "pinnedOn": "2026-11-28",
+  "note": "SHA-256 of each vendored Swagger. The BFF file is the contract the page is tested against; the two IAM files are only used by the limits tripwire (the browser never calls IAM).",
+  "files": {
+    "signup-bff.swagger.yaml": "a96a58aedd879f3c560b2495a4193408d1c5400930286de1f958c6113a5ccbde",
+    "iam-realm-provisioner.yaml": "b673751db155d49b70a17de582d26f82106e01eb8c2ee32bb7e03583a6d746ee",
+    "iam-org-membership.yaml": "aca5fb1ffe4084f5d48ee2f1b56c0460686b5cca35837cddf535d63e3c7740d2"
+  }
+}

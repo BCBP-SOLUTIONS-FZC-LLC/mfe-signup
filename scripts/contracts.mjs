@@ -1,43 +1,55 @@
-// Pins and checks the vendored IAM Swagger files (test/contract/swagger).
-//   node scripts/contracts.mjs pin [SOURCE_DIR]    copy the three files from SOURCE_DIR and rewrite PIN.json
-//   node scripts/contracts.mjs check [SOURCE_DIR]  compare SOURCE_DIR with the pin and print what differs
-// SOURCE_DIR defaults to IAM_SWAGGER_DIR, else ../docs/IAM_swagger. The IAM services publish no
-// version tag for these files, so the pin is the SHA-256 of each one. Read the diff before re-pinning.
+// Pins and checks the vendored Swagger files (docs/api).
+//   node scripts/contracts.mjs pin [IAM_DIR] [BFF_FILE]   copy the sources into docs/api and rewrite PIN.json
+//   node scripts/contracts.mjs check [IAM_DIR] [BFF_FILE] compare the sources with the pin and print what differs
+// IAM_DIR defaults to IAM_SWAGGER_DIR, else ../docs/IAM_swagger. BFF_FILE defaults to SIGNUP_BFF_SWAGGER
+// (bff-signup publishes no version tag: the pin is the SHA-256). Read the diff before re-pinning.
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 
-const FILES = ['iam-user-profile', 'iam-delegation', 'iam-org-membership'].map((n) => `${n}.yaml`)
 const ROOT = resolve(import.meta.dirname, '..')
-const VENDOR = join(ROOT, 'test/contract/swagger')
-const [mode = 'check', dirArg] = process.argv.slice(2)
-const source = resolve(dirArg ?? process.env.IAM_SWAGGER_DIR ?? join(ROOT, '../docs/IAM_swagger'))
+const VENDOR = join(ROOT, 'docs/api')
+const IAM_FILES = ['iam-realm-provisioner.yaml', 'iam-org-membership.yaml']
+const BFF = 'signup-bff.swagger.yaml'
+const [mode = 'check', iamArg, bffArg] = process.argv.slice(2)
+const iamDir = resolve(iamArg ?? process.env.IAM_SWAGGER_DIR ?? join(ROOT, '../docs/IAM_swagger'))
+const bffFile = bffArg ?? process.env.SIGNUP_BFF_SWAGGER
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
+const sources = { ...Object.fromEntries(IAM_FILES.map((f) => [f, join(iamDir, f)])), ...(bffFile ? { [BFF]: resolve(bffFile) } : {}) }
 
-if (!existsSync(source)) {
-  console.error(`No Swagger folder at ${source}. Pass it as an argument or set IAM_SWAGGER_DIR.`)
-  process.exit(2)
+for (const [name, path] of Object.entries(sources)) {
+  if (!existsSync(path)) {
+    console.error(`No source for ${name} at ${path}.`)
+    process.exit(2)
+  }
 }
 
+const pinFile = join(VENDOR, 'PIN.json')
+const pin = JSON.parse(readFileSync(pinFile, 'utf8'))
+
 if (mode === 'pin') {
-  const files = {}
-  for (const f of FILES) {
-    copyFileSync(join(source, f), join(VENDOR, f))
-    files[f] = sha(join(VENDOR, f))
+  for (const [name, path] of Object.entries(sources)) {
+    copyFileSync(path, join(VENDOR, name))
+    pin.files[name] = sha(join(VENDOR, name))
   }
-  const pin = JSON.parse(readFileSync(join(VENDOR, 'PIN.json'), 'utf8'))
-  writeFileSync(join(VENDOR, 'PIN.json'), `${JSON.stringify({ ...pin, pinnedOn: new Date().toISOString().slice(0, 10), files }, null, 2)}\n`)
-  console.log(`Pinned ${FILES.length} files from ${source}`)
+  pin.pinnedOn = new Date().toISOString().slice(0, 10)
+  writeFileSync(pinFile, `${JSON.stringify(pin, null, 2)}\n`)
+  console.log(`Pinned ${Object.keys(sources).length} file(s)`)
 } else {
-  const pin = JSON.parse(readFileSync(join(VENDOR, 'PIN.json'), 'utf8'))
   let drift = 0
-  for (const f of FILES) {
-    const now = sha(join(source, f))
-    if (now !== pin.files[f]) {
+  for (const [name, path] of Object.entries(sources)) {
+    if (sha(path) !== pin.files[name]) {
       drift++
-      console.log(`DIFFERS  ${f}`)
+      console.log(`DIFFERS  ${name}`)
     }
   }
-  console.log(drift === 0 ? 'The Swagger files match the pin.' : `${drift} file(s) differ from the pin: read the diff, update the adapters and fixtures, then re-pin.`)
+  // The vendored copies must also match the pin (a hand edit cannot make a wrong adapter pass).
+  for (const name of Object.keys(pin.files)) {
+    if (sha(join(VENDOR, name)) !== pin.files[name]) {
+      drift++
+      console.log(`VENDORED COPY CHANGED  ${name}`)
+    }
+  }
+  console.log(drift === 0 ? 'The Swagger files match the pin.' : `${drift} file(s) differ from the pin: read the diff, update the adapter and fixtures, then re-pin.`)
   process.exit(drift === 0 ? 0 : 1)
 }

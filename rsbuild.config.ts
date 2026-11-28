@@ -30,6 +30,8 @@ export default defineConfig({
   tools: { cssLoader: { url: { filter: (url: string) => !url.startsWith('/') } } },
   server: {
     port: 5008,
+    // `npm run dev:mock-bff` (port 5009) stands in for bff-signup; the page calls same-origin /api.
+    proxy: { '/api': 'http://localhost:5009' },
     strictPort: true,
     host: 'localhost',
     setup: ({ server }) => {
