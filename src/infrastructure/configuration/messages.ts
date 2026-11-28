@@ -4,8 +4,9 @@
 import { registerNamespace } from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import { APP_ID } from '../../shared/constants/app'
 import chrome from './locales/en.json'
+import outcomes from './locales/en/outcomes.json'
 
-const en: Record<string, string> = { ...chrome }
+const en: Record<string, string> = { ...chrome, ...outcomes }
 
 export function registerSignupMessages(): void {
   registerNamespace(APP_ID, async (locale) => (locale.split('-')[0] === 'en' ? en : {}))

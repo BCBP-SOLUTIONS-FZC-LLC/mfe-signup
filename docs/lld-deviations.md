@@ -16,3 +16,10 @@ Where the LLD (v0.1.1) and the vendored BFF Swagger (`docs/api/signup-bff.swagge
 | 10 | Plan codes from SB-1 | `plan` enum is `starter`, `pro`, `enterprise` | `validatePlan`/`planFromQuery` use SB-1 `plans[]`; the contract test asserts SB-1 codes ⊆ this enum |
 | 11 | SB-1 / SB-3 rate limit text | 20 sessions/IP/h, 3 signups/IP/h, 5 attempts/email/24h, 60 polls/session/min | Use these numbers in comments and tests only; the UI reads `Retry-After` / `retry_after_seconds` |
 | 12 | Body < 16 KB | `413` documented on SB-2 | Treat `413` as `unexpected` → `tryAgain` |
+
+## Found during implementation
+
+| # | LLD says | Reality | What was done |
+|---|---|---|---|
+| 13 | A1.9 countdown uses the `Retry-After` header or `retry_after_seconds` | The SDK `ApiClient` surfaces a `ProblemError` without response headers | Only the `retry_after_seconds` extension is read; default 60 s. Ask bff-signup to always include it, or ask platform-reactcommon to expose headers (LLD §16 #9 family) |
+| 14 | 18 failure reasons (§11, §12.2) | Paid flow adds `payment_action_required` and `charge_expired` | 20 reasons; series bound 68; `docs/observability/metrics.md` updated |

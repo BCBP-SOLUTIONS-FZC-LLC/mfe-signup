@@ -13,6 +13,7 @@ import { initializeMetrics, startWebVitals } from '@bcbp-solutions-fzc-llc/front
 import { runtimeConfigFlagProvider, setFlagProvider } from '@bcbp-solutions-fzc-llc/frontend-sdk/flags'
 import { initializeI18n } from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import { installGlobalErrorHandlers } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
+import { readSignupOptions } from '../../infrastructure/configuration/options'
 import { registerSignupMessages } from '../../infrastructure/configuration/messages'
 import { SignupProviders } from '../providers/SignupProviders'
 import { SignupRoutes } from '../routes'
@@ -46,7 +47,8 @@ export async function bootstrap(): Promise<void> {
     initializeMetrics({ otlpBaseUrl })
     installGlobalErrorHandlers()
     startWebVitals()
-    setFlagProvider(runtimeConfigFlagProvider()) // 6 (readSignupOptions joins in step 2)
+    setFlagProvider(runtimeConfigFlagProvider()) // 6
+    readSignupOptions(cfg) // validated here; the composition root reads it again in step 4
     registerSignupMessages() // 7
     await initializeI18n({
       defaultLocale: cfg.i18n.defaultLocale,
