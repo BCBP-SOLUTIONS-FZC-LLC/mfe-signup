@@ -147,6 +147,10 @@ function submittingFailed(s: Extract<SignupState, { name: 'submitting' }>, o: Si
       return s.afterRefresh ? { name: 'tryAgain', cause: 'csrf' } : { name: 'loading', reason: 'refresh-keep-draft', draft: s.draft }
     case 'captchaFailed':
       return back({ key: 'outcomes.captchaFailed' })
+    case 'captchaUnavailable':
+      return back({ key: 'outcomes.captchaUnavailable' })
+    case 'paymentIncomplete':
+      return back({ key: 'outcomes.paymentIncomplete' }, { fieldErrors: { payment: 'payment-incomplete' } })
     case 'paidDisabled':
       return { name: 'form', session: s.session, draft: { ...s.draft, mode: 'trial', paymentReady: false }, fieldErrors: {}, notice: { key: 'outcomes.paidDisabled' } }
     case 'paymentDeclined':

@@ -3,6 +3,7 @@ import { pluginReact } from '@rsbuild/plugin-react'
 
 export default defineConfig({
   plugins: [pluginReact()],
+  source: { define: { __ENVIRONMENT__: JSON.stringify('test'), __BUILD_VERSION__: JSON.stringify('0.0.0-test') } },
   testEnvironment: 'happy-dom',
   testEnvironmentOptions: {
     happyDom: { url: 'http://localhost:5008/' },

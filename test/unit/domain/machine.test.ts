@@ -227,7 +227,7 @@ describe('invariants', () => {
   it('every classified outcome from submitting reaches exactly one known state', () => {
     const outcomes: SignupOutcome[] = [
       { kind: 'slugTaken', suggestions: [] }, { kind: 'emailUnavailable' }, { kind: 'detailsChanged' }, { kind: 'invalidStateRetry', retryAfterMs: 1 }, { kind: 'invalidState' }, { kind: 'staleTerms' },
-      { kind: 'rateLimited', scope: 'ip', retryAfterSeconds: 1 }, { kind: 'sessionEnded', code: 'SESSION_EXPIRED' }, { kind: 'sessionEnded', code: 'SIGNUP_NOT_FOUND' }, { kind: 'captchaFailed' }, { kind: 'csrfInvalid' },
+      { kind: 'rateLimited', scope: 'ip', retryAfterSeconds: 1 }, { kind: 'sessionEnded', code: 'SESSION_EXPIRED' }, { kind: 'sessionEnded', code: 'SIGNUP_NOT_FOUND' }, { kind: 'captchaFailed' }, { kind: 'captchaUnavailable' }, { kind: 'paymentIncomplete' }, { kind: 'csrfInvalid' },
       { kind: 'paidDisabled' }, { kind: 'paymentDeclined' }, { kind: 'chargeExpired' }, { kind: 'validation', fieldErrors: {} }, { kind: 'unavailable' }, { kind: 'unexpected' }, { kind: 'network', offline: true }, { kind: 'timeout' },
     ]
     const known: SignupStateName[] = ['form', 'chooseSlug', 'emailUnavailable', 'changedDetails', 'tryAgain', 'wait', 'loading', 'startAgain']

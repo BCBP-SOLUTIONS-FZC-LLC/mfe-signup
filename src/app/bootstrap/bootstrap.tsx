@@ -15,6 +15,8 @@ import { initializeI18n } from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import { installGlobalErrorHandlers } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import { readSignupOptions } from '../../infrastructure/configuration/options'
 import { registerSignupMessages } from '../../infrastructure/configuration/messages'
+import { stripUnknownQuery } from '../../infrastructure/browser/browser'
+import { compose } from '../providers/composition'
 import { SignupProviders } from '../providers/SignupProviders'
 import { SignupRoutes } from '../routes'
 import '../styles/index.css'
@@ -48,22 +50,24 @@ export async function bootstrap(): Promise<void> {
     installGlobalErrorHandlers()
     startWebVitals()
     setFlagProvider(runtimeConfigFlagProvider()) // 6
-    readSignupOptions(cfg) // validated here; the composition root reads it again in step 4
+    const options = readSignupOptions(cfg) // invalid required option is fatal
     registerSignupMessages() // 7
     await initializeI18n({
       defaultLocale: cfg.i18n.defaultLocale,
       supported: cfg.i18n.supportedLocales,
       detect: () => navigator.languages?.[0],
     })
-    const root = document.getElementById('app') // 8-9 (adapters and composition join in step 4)
+    const services = compose(options) // 8: adapters created; Turnstile and Stripe are not loaded yet
+    const root = document.getElementById('app') // 9
     if (!root) throw new Error('Root element #app not found')
     createRoot(root).render(
       <StrictMode>
-        <SignupProviders>
+        <SignupProviders services={services}>
           <SignupRoutes />
         </SignupProviders>
       </StrictMode>,
     )
+    stripUnknownQuery() // 10
   } catch (error) {
     if (core) reportStartupFailure(error, otlpBaseUrl)
     throw error

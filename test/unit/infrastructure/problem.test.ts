@@ -64,7 +64,7 @@ describe('classify (LLD §11)', () => {
     const samples = [
       { kind: 'slugTaken', suggestions: [] }, { kind: 'emailUnavailable' }, { kind: 'detailsChanged' }, { kind: 'invalidStateRetry', retryAfterMs: 1 },
       { kind: 'invalidState' }, { kind: 'staleTerms' }, { kind: 'rateLimited', scope: 'ip', retryAfterSeconds: 1 }, { kind: 'sessionEnded', code: 'SESSION_EXPIRED' },
-      { kind: 'captchaFailed' }, { kind: 'csrfInvalid' }, { kind: 'paidDisabled' }, { kind: 'paymentDeclined' }, { kind: 'chargeExpired' },
+      { kind: 'captchaFailed' }, { kind: 'captchaUnavailable' }, { kind: 'paymentIncomplete' }, { kind: 'csrfInvalid' }, { kind: 'paidDisabled' }, { kind: 'paymentDeclined' }, { kind: 'chargeExpired' },
       { kind: 'validation', fieldErrors: {} }, { kind: 'unavailable' }, { kind: 'unexpected' }, { kind: 'network', offline: false }, { kind: 'timeout' },
     ] as const
     for (const o of samples) {

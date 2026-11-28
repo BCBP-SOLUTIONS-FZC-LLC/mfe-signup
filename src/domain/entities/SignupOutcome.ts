@@ -11,6 +11,8 @@ export type SignupOutcome =
   | { kind: 'rateLimited'; scope: RateLimitScope; retryAfterSeconds: number }
   | { kind: 'sessionEnded'; code: 'SESSION_EXPIRED' | 'SIGNUP_NOT_FOUND' }
   | { kind: 'captchaFailed' }
+  | { kind: 'captchaUnavailable' }
+  | { kind: 'paymentIncomplete' }
   | { kind: 'csrfInvalid' }
   | { kind: 'paidDisabled' }
   | { kind: 'paymentDeclined'; declineReason?: string }
