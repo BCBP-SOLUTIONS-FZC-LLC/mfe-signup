@@ -18,6 +18,11 @@
     box-sizing: border-box;
   }
 
+  /* One base size (14px, the product design's), as web-shell's page sets: this page is its own document, so every rem size (the sign-in page's spacing, inputs, titles) only matches with the same base. */
+  html {
+    font-size: 14px;
+  }
+
   html,
   body {
     margin: 0;

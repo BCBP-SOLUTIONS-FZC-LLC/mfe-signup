@@ -96,8 +96,8 @@ export function SignupPage() {
   })()
 
   return (
-    <main className="mx-auto w-full max-w-[560px] px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold text-aura-text">{t(state.name === 'form' && state.draft.mode === 'paid' ? 'page.titlePaid' : 'page.title')}</h1>
+    <main className="w-full">
+      <h1 className="m-0 mb-8 text-lg font-semibold text-[#1a1a2e]">{t(state.name === 'form' && state.draft.mode === 'paid' ? 'page.titlePaid' : 'page.title')}</h1>
       {body}
       <LiveRegion message={live(state, t)} />
     </main>

@@ -59,6 +59,8 @@ describe('trial sign-up', () => {
     renderApp()
     const user = userEvent.setup()
     await screen.findByLabelText('Password')
+    expect(screen.queryByText('12–128 characters')).toBeNull() // hidden until the user clicks into the box
+    await user.click(screen.getByLabelText('Password'))
     expect(screen.getByText('12–128 characters')).toBeInTheDocument()
     await user.type(screen.getByLabelText('Password'), 'Abcdefghij1!')
     expect(screen.getByText('12–128 characters').closest('li')).toHaveAttribute('data-ok', 'true')

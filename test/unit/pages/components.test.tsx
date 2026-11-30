@@ -60,6 +60,10 @@ describe('password field', () => {
     await mount(<PasswordField value="abc" email="" policy={{ ...session.passwordPolicy, notEmail: false }} onChange={() => undefined} onBlur={() => undefined} />)
     const input = screen.getByLabelText('Password')
     expect(input).toHaveAttribute('type', 'password')
+    expect(screen.queryByText(/12–128 characters/)).toBeNull() // not before the user clicks into the box
+    await user.click(input)
+    expect(screen.getByText(/12–128 characters/)).toBeInTheDocument()
+    expect(input).toHaveAccessibleDescription(/12–128 characters/)
     expect(screen.queryByText('Not your email')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Show password' }))
     expect(input).toHaveAttribute('type', 'text')

@@ -9,7 +9,7 @@ import logo from '../styles/logo.png'
 /** The brand block at the top, as the sign-in page's: the logo and the BCBP / SOLUTIONS logotype. */
 function Brand() {
   return (
-    <div className="mx-auto flex w-full max-w-[560px] items-center gap-3 px-4 pb-2 pt-8">
+    <div className="mb-10 flex items-center gap-3">
       <img src={logo} alt="" aria-hidden="true" width={64} height={64} className="h-16 w-16 object-contain mix-blend-multiply" />
       {/* The logotype is exempt from text contrast (WCAG 1.4.3): its pink stays the brand's. */}
       <div className="leading-none" data-logotype>
@@ -27,19 +27,23 @@ export function SignupLayout({ children }: { children: ReactNode }) {
   // Framed by the sign-in page: its own links leave the frame.
   const embedded = browser.embedded()
   const target = embedded ? '_top' : undefined
+  // Framed, the viewport is the panel (narrower than `sm`), so the sign-in page's wide padding (px-12) is set outright.
   if (embedded)
     return (
-      <div className="min-h-dvh bg-transparent text-aura-text">
+      <div className="min-h-dvh bg-transparent px-12 py-12 text-aura-text">
         <Brand />
         {children}
       </div>
     )
   return (
     <div className="flex min-h-dvh flex-col bg-aura-canvas text-aura-text">
-      <header>
-        <Brand />
-      </header>
-      <div className="flex-1">{children}</div>
+      {/* The sign-in page's panel padding (px-8 py-12 sm:px-12) and width. */}
+      <div className="mx-auto w-full max-w-[34rem] flex-1 px-8 py-12 sm:px-12">
+        <header>
+          <Brand />
+        </header>
+        {children}
+      </div>
       <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 text-sm text-aura-muted">
         <span>
           {t('layout.alreadyHave')}{' '}

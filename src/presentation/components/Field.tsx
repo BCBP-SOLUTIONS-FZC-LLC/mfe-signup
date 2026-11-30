@@ -5,7 +5,7 @@ import { errorInk, labelClass } from './styles'
 export function Field({ id, label, helper, error, children }: { id: string; label: string; helper?: string; error?: string; children: (a: { id: string; describedBy?: string; invalid: boolean }) => ReactNode }) {
   const describedBy = [helper ? `${id}-help` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className={labelClass}>
         {label}
       </label>

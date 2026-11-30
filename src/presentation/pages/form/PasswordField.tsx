@@ -21,6 +21,8 @@ function Eye({ crossed }: { crossed: boolean }) {
 export function PasswordField({ value, email, policy, onChange, onBlur, error }: { value: string; email: string; policy: PasswordPolicy; onChange(v: string): void; onBlur(): void; error?: string }) {
   const t = useT(APP_ID)
   const [shown, setShown] = useState(false)
+  // The rules appear under the box once the user clicks into it, and stay (they are what the box is checked against).
+  const [active, setActive] = useState(false)
   const c = passwordChecklist(value, policy, email)
   const items = [
     { ok: c.lengthOk, text: t('form.password.length', { min: policy.minLength, max: policy.maxLength }) },
@@ -39,7 +41,8 @@ export function PasswordField({ value, email, policy, onChange, onBlur, error }:
               value={value}
               autoComplete="new-password"
               aria-invalid={invalid}
-              aria-describedby={[describedBy, 'password-checklist'].filter(Boolean).join(' ')}
+              aria-describedby={[describedBy, active ? 'password-checklist' : ''].filter(Boolean).join(' ') || undefined}
+              onFocus={() => setActive(true)}
               onChange={(e) => onChange(e.target.value)}
               onBlur={onBlur}
             />
@@ -55,14 +58,16 @@ export function PasswordField({ value, email, policy, onChange, onBlur, error }:
           </div>
         )}
       </Field>
-      <ul id="password-checklist" className="flex flex-col gap-0.5 text-xs text-aura-muted">
-        {items.map((i) => (
-          <li key={i.text} data-ok={i.ok}>
-            <span aria-hidden="true">{i.ok ? '✓ ' : '○ '}</span>
-            {i.text}
-          </li>
-        ))}
-      </ul>
+      {active ? (
+        <ul id="password-checklist" className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs text-aura-muted">
+          {items.map((i) => (
+            <li key={i.text} data-ok={i.ok}>
+              <span aria-hidden="true">{i.ok ? '✓ ' : '○ '}</span>
+              {i.text}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }

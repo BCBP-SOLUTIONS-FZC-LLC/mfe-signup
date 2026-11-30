@@ -53,8 +53,8 @@ export function FormPanel({ session, draft, fieldErrors, notice, retryAfterMs, r
     if (!readOnly && !waiting) onSubmit()
   }
   return (
-    <form noValidate onSubmit={handle} className="flex flex-col gap-4" aria-busy={readOnly}>
-      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-4 border-0 p-0">
+    <form noValidate onSubmit={handle} className="flex flex-col gap-5" aria-busy={readOnly}>
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-5 border-0 p-0">
         {notice ? (
           <p role="status" className="rounded-lg border border-aura-border p-3 text-sm text-aura-text">
             {t(notice.key)}
