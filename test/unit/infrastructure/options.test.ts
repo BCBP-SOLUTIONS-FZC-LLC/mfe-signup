@@ -4,7 +4,7 @@ import { exactHttpsOrigin, httpsUrl, parsePrices, readSignupOptions } from '../.
 import local from '../../../config/runtime.local.json'
 
 const cfg = (flags: Record<string, string> = {}, auth: Record<string, unknown> = {}) =>
-  ({ ...local, flags, auth: { ...local.auth, signInUrl: 'https://app.example.com/login', ...auth } }) as unknown as RuntimeConfig
+  ({ ...local, environment: 'prod', flags, auth: { ...local.auth, signInUrl: 'https://app.example.com/login', ...auth } }) as unknown as RuntimeConfig
 
 describe('readSignupOptions (LLD §14.3)', () => {
   it('has safe defaults', () => {
@@ -36,5 +36,19 @@ describe('readSignupOptions (LLD §14.3)', () => {
     expect(exactHttpsOrigin('https://a.com/')).toBeUndefined()
     expect(httpsUrl('https://u:p@a.com')).toBe(false)
     expect(parsePrices(undefined)).toEqual({})
+  })
+})
+
+describe('http is for local, dev and test only', () => {
+  const withEnv = (environment: string, signInUrl: string) => ({ ...cfg({}, { signInUrl }), environment }) as unknown as RuntimeConfig
+  it('accepts an http sign-in URL in local, dev and test, never in staging or prod', () => {
+    for (const e of ['local', 'dev', 'test']) expect(readSignupOptions(withEnv(e, 'http://localhost:5001/')).signInUrl).toBe('http://localhost:5001/')
+    for (const e of ['staging', 'prod']) expect(() => readSignupOptions(withEnv(e, 'http://localhost:5001/'))).toThrow()
+  })
+  it('exactHttpsOrigin and httpsUrl honour the environment', () => {
+    expect(exactHttpsOrigin('http://localhost:5001', 'local')).toBe('http://localhost:5001')
+    expect(exactHttpsOrigin('http://localhost:5001')).toBeUndefined()
+    expect(httpsUrl('http://x.test/a', 'dev')).toBe(true)
+    expect(httpsUrl('http://x.test/a', 'prod')).toBe(false)
   })
 })

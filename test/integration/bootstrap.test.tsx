@@ -85,7 +85,7 @@ describe('bootstrap (LLD §7.1)', () => {
   })
 
   it('an invalid required option is fatal and reported as essential error', async () => {
-    hooks({ loadRuntimeConfig: () => Promise.resolve({ ...config, flags: { 'signup.appBaseUrl': 'http://not-https' } }), initializeI18n: () => Promise.resolve('en') })
+    hooks({ loadRuntimeConfig: () => Promise.resolve({ ...config, environment: 'prod', flags: { 'signup.appBaseUrl': 'http://not-https' } }), initializeI18n: () => Promise.resolve('en') })
     await expect(bootstrap()).rejects.toThrow()
     expect(calls).toContain('logger.error')
     expect(calls).not.toContain('render')

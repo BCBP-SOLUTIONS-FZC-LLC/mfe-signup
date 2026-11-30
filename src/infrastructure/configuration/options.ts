@@ -22,21 +22,25 @@ export const DEFAULT_SEATS_MAX = 500
 
 const flag = (flags: Readonly<Record<string, unknown>>, key: string): string | undefined => (typeof flags[key] === 'string' && flags[key] !== '' ? (flags[key] as string) : undefined)
 
-/** An exact https origin (no path), else undefined. */
-export function exactHttpsOrigin(value: string): string | undefined {
+/** http is allowed only where the SDK itself allows it for auth.signInUrl: local, dev and test. */
+const HTTP_ENVIRONMENTS: readonly string[] = ['local', 'dev', 'test']
+const schemeOk = (protocol: string, environment?: string) => protocol === 'https:' || (protocol === 'http:' && HTTP_ENVIRONMENTS.includes(environment ?? ''))
+
+/** An exact https origin (no path), else undefined. `environment` lets local, dev and test use http. */
+export function exactHttpsOrigin(value: string, environment?: string): string | undefined {
   try {
     const u = new URL(value)
-    return u.protocol === 'https:' && u.origin === value ? u.origin : undefined
+    return schemeOk(u.protocol, environment) && u.origin === value ? u.origin : undefined
   } catch {
     return undefined
   }
 }
 
 /** An https URL with no credentials or fragment; `{version}` may stand in the template. */
-export function httpsUrl(value: string): boolean {
+export function httpsUrl(value: string, environment?: string): boolean {
   try {
     const u = new URL(value.replace('{version}', 'x'))
-    return u.protocol === 'https:' && u.username === '' && u.password === '' && u.hash === ''
+    return schemeOk(u.protocol, environment) && u.username === '' && u.password === '' && u.hash === ''
   } catch {
     return false
   }
@@ -58,15 +62,16 @@ export function readSignupOptions(cfg: RuntimeConfig = getConfig()): SignupOptio
   const drop = (key: string, why: string) => log.warn('sign-up option ignored', { flag: key, reason: why })
 
   const baseRaw = flag(flags, FLAGS.appBaseUrl) ?? DEFAULT_APP_BASE_URL
-  const appBaseUrl = exactHttpsOrigin(baseRaw)
+  const env = cfg.environment
+  const appBaseUrl = exactHttpsOrigin(baseRaw, env)
   if (!appBaseUrl) throw new Error(`${FLAGS.appBaseUrl} must be an exact https origin`)
   const signInUrl = cfg.auth.signInUrl
-  if (!signInUrl || !httpsUrl(signInUrl)) throw new Error('auth.signInUrl must be an https URL')
+  if (!signInUrl || !httpsUrl(signInUrl, env)) throw new Error('auth.signInUrl must be an https URL')
 
   const optionalUrl = (key: string): string | undefined => {
     const v = flag(flags, key)
     if (v === undefined) return undefined
-    if (!httpsUrl(v)) return drop(key, 'not an https URL'), undefined
+    if (!httpsUrl(v, env)) return drop(key, 'not an https URL'), undefined
     return v
   }
   const termsTemplate = optionalUrl(FLAGS.termsUrl)
