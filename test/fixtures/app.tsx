@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { rs } from '@rstest/core'
-import { createTestPlatform } from '@bcbp-solutions-fzc-llc/frontend-sdk/testing'
 import { createApiClient } from '@bcbp-solutions-fzc-llc/frontend-sdk/http'
 import { handle, newState, type MockRequest, type MockResponse } from '../../dev/mock-bff/handler'
 import { createUseCases } from '../../src/application/use-cases'
@@ -15,7 +14,7 @@ import type { PaymentPort } from '../../src/application/ports/payment'
 import type { SignupTelemetry } from '../../src/application/ports/telemetry'
 import { createSignupBff } from '../../src/infrastructure/api/signupBff'
 import { problemReader } from '../../src/infrastructure/api/problem'
-import { registerSignupMessages } from '../../src/infrastructure/configuration/messages'
+import { startPlatform } from './platform'
 import { SignupLayout } from '../../src/app/layouts/SignupLayout'
 import { SignupServicesProvider, type SignupServices } from '../../src/presentation/features/services'
 import { SignupPage } from '../../src/presentation/pages/SignupPage'
@@ -54,8 +53,7 @@ export interface AppOptions {
 }
 
 export function createHarness(o: AppOptions = {}) {
-  const platform = createTestPlatform()
-  registerSignupMessages()
+  const platform = startPlatform()
   const state = newState()
   let scenario = o.scenario ?? 'default'
   const rec: Recorded = { requests: [], captchaTokens: [], resets: 0, telemetry: [], unload: [], hide: [], copied: [] }

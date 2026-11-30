@@ -30,7 +30,10 @@ let warned = false
 
 function instrument(def: Definition): Counter | Histogram | undefined {
   try {
-    const meter = getServiceMeter({ mfe: APP_ID })
+    // No scope: the page's own identity (initializeCore: domain iam, service signup) names the metrics. A scoped
+    // meter ({ mfe }) takes its domain from a remote manifest entry, which a host page does not have, and
+    // throws (found by test/unit/metrics/sdk-inventory.test.ts against the real SDK).
+    const meter = getServiceMeter()
     const labels = Object.keys(def.labels)
     return def.type === 'counter' ? meter.counter(def.name, def.help, labels) : meter.histogram(def.name, def.help, labels)
   } catch (error) {
