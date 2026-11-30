@@ -1,0 +1,16 @@
+{
+  "app.unavailable": "Sign-up is unavailable right now. Please try again later.",
+  "common.tryAgain": "Try again",
+  "common.signIn": "Sign in",
+  "common.offline": "You're offline",
+  "common.copyDetails": "Copy details",
+  "common.copied": "Copied",
+  "common.reference": "Reference: {traceId}",
+  "layout.privacy": "Privacy",
+  "layout.help": "Help",
+  "layout.alreadyHave": "Already have a workspace?",
+  "page.title": "Start your free trial",
+  "page.titlePaid": "Subscribe now",
+  "page.loading": "Loading the sign-up form…",
+  "errors.heading": "Something went wrong"
+}
