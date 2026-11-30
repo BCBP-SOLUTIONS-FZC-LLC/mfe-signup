@@ -6,6 +6,7 @@ import type { FieldFailures } from '../../../domain/rules/signup-rules'
 import type { Notice } from '../../../domain/machine/signupMachine'
 import { APP_ID } from '../../../shared/constants/app'
 import { ErrorSummary, type SummaryItem } from '../../components/ErrorSummary'
+import { labelClass } from '../../components/styles'
 import { useSignupServices } from '../../features/services'
 import { CardField } from './CardField'
 import { PasswordField } from './PasswordField'
@@ -64,7 +65,7 @@ export function FormPanel({ session, draft, fieldErrors, notice, retryAfterMs, r
 
         {options.paidEnabled ? (
           <fieldset className="flex flex-col gap-1">
-            <legend className="text-sm font-medium text-aura-text">{t('form.mode.legend')}</legend>
+            <legend className={labelClass}>{t('form.mode.legend')}</legend>
             <div className="flex gap-4 text-sm">
               {(['trial', 'paid'] as const).map((m) => (
                 <label key={m} className="flex items-center gap-2">

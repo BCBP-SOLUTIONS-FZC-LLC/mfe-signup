@@ -9,6 +9,7 @@
 }
 @import './aura.css';
 @import './daisyAuraBridge.css';
+@import './signup.css';
 
 @layer base {
   *,

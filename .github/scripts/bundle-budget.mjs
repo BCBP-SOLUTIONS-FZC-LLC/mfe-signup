@@ -11,7 +11,7 @@ import { gzipSync } from 'node:zlib'
 
 const DIST = 'dist'
 const KB = 1024
-/** Limits about 20% over the first measured build on 2026-11-28 (entry 8.4 KB, total 271.4 KB, largest 67.2 KB, CSS 27.1 KB, images 36.4 KB); the LLD's start values (§14.1) were 12 / 230 / 85 / 60 KB. */
+/** Limits about 20% over the first measured build on 2026-11-28 (entry 8.4 KB, total 271.4 KB, largest 67.2 KB, CSS 27.1 KB, images 36.4 KB; images rose to 77.9 KB on 2026-11-30 with the 42 KB brand logo the sign-in page uses, raised to 95 KB); the LLD's start values (§14.1) were 12 / 230 / 85 / 60 KB. */
 export const BUDGET = {
   /** The scripts index.html loads before anything else (gzip). */
   entry: 10 * KB,
@@ -22,7 +22,7 @@ export const BUDGET = {
   /** Every CSS file (gzip): Tailwind and all daisyUI themes (LLD §16 #16). */
   css: 33 * KB,
   /** Images on disk (already compressed formats). */
-  images: 45 * KB,
+  images: 95 * KB,
 }
 
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]))

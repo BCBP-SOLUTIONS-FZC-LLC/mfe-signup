@@ -10,12 +10,13 @@ export type Violation = { id: string; impact: string | null; help: string; targe
 /** Installs axe before the page's own scripts run (call before `goto`). */
 export const installAxe = (page: Page) => page.addInitScript({ content: axeSource })
 
+/** The brand logotype is exempt from text contrast (WCAG 1.4.3), so `[data-logotype]` is left out of the run, as web-shell does. */
 /** WCAG 2.1 A/AA violations on the page as it is now, one entry per rule with the failing nodes. */
 export async function wcagViolations(page: Page): Promise<Violation[]> {
   // axe is installed by an init script (installAxe): this page's CSP and Trusted Types refuse addScriptTag.
   return page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (ctx: Document, o: unknown) => Promise<{ violations: { id: string; impact: string | null; help: string; nodes: { target: string[] }[] }[] }> } }).axe
-    const result = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })
+    const result = await axe.run({ exclude: [['[data-logotype]']] } as unknown as Document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })
     return result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, targets: v.nodes.map((n) => n.target.join(' ')) }))
   })
 }

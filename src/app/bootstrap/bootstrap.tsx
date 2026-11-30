@@ -15,7 +15,7 @@ import { initializeI18n } from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import { installGlobalErrorHandlers } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import { readSignupOptions } from '../../infrastructure/configuration/options'
 import { registerSignupMessages } from '../../infrastructure/configuration/messages'
-import { followColorScheme, stripUnknownQuery } from '../../infrastructure/browser/browser'
+import { applyLightTheme, stripUnknownQuery } from '../../infrastructure/browser/browser'
 import { compose } from '../providers/composition'
 import { SignupProviders } from '../providers/SignupProviders'
 import { SignupRoutes } from '../routes'
@@ -68,7 +68,7 @@ export async function bootstrap(): Promise<void> {
       </StrictMode>,
     )
     stripUnknownQuery() // 10
-    followColorScheme()
+    applyLightTheme()
   } catch (error) {
     if (core) reportStartupFailure(error, otlpBaseUrl)
     throw error

@@ -208,16 +208,11 @@ describe('payment placeholder while paid is off', () => {
   })
 })
 
-describe('colour scheme', () => {
-  it('sets data-theme from the browser preference and follows changes', async () => {
-    const { followColorScheme } = await import('../../../src/infrastructure/browser/browser')
-    let listener: () => void = () => undefined
-    const query = { matches: true, addEventListener: (_: string, cb: () => void) => (listener = cb) }
-    rs.spyOn(window, 'matchMedia').mockReturnValue(query as never)
-    followColorScheme()
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    query.matches = false
-    listener()
+describe('theme', () => {
+  it('is light, as the sign-in page, whatever the browser prefers', async () => {
+    const { applyLightTheme } = await import('../../../src/infrastructure/browser/browser')
+    document.documentElement.setAttribute('data-theme', 'dark')
+    applyLightTheme()
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
 })

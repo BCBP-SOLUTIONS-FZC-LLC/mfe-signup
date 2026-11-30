@@ -1,5 +1,6 @@
 import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import type { Plan } from '../../../domain/entities/types'
+import { labelClass } from '../../components/styles'
 import { APP_ID } from '../../../shared/constants/app'
 
 /** Plan cards as a native radio group: arrow keys move the choice (LLD §9.2). Prices only from static copy. */
@@ -7,7 +8,7 @@ export function PlanPicker({ plans, value, onChange, prices, disabled }: { plans
   const t = useT(APP_ID)
   return (
     <fieldset id="plan" tabIndex={-1} className="flex flex-col gap-2 outline-none" disabled={disabled}>
-      <legend className="mb-1 text-sm font-medium text-aura-text">{t('form.plan.legend')}</legend>
+      <legend className={`mb-1 ${labelClass}`}>{t('form.plan.legend')}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {plans.map((p) => (
           <label key={p.code} className={`flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm has-[:checked]:border-aura-primary has-[:checked]:ring-1 has-[:checked]:ring-aura-primary has-[:focus-visible]:ring-2 ${value === p.code ? 'border-aura-primary' : 'border-aura-border'}`}>
