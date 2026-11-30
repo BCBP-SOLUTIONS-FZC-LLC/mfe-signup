@@ -39,8 +39,8 @@ describe('every state is accessible', () => {
     await screen.findByLabelText('Company name')
     await expectAccessible('A1.1 form')
     await user.click(screen.getByRole('button', { name: 'Start free trial' }))
-    await screen.findByRole('alert')
-    await expectAccessible('A1.1 with the error summary')
+    await screen.findByText('Enter your company name.')
+    await expectAccessible('A1.1 with field errors')
   })
   it('the form with paid sign-up on', async () => {
     renderApp({ options: { paidEnabled: true, stripePublishableKey: 'pk_test_x' }, query: { plan: 'pro', mode: 'paid' } })

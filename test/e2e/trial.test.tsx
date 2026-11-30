@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, rs } from '@rstest/core'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '../fixtures/app'
 import { fillAndSubmit, headingText } from './helpers'
@@ -40,19 +40,20 @@ describe('trial sign-up', () => {
     expect(screen.getByLabelText('Workspace address')).toHaveValue('cafe-munster-gmbhx')
   })
 
-  it('a submit with errors sends nothing, shows the summary with links, and moves focus to it', async () => {
+  it('a submit with errors sends nothing, says what is wrong under each field (no summary box), and focuses the first', async () => {
     const app = renderApp()
     const user = userEvent.setup()
     await screen.findByLabelText('Company name')
     await user.click(screen.getByRole('button', { name: 'Start free trial' }))
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveFocus()
-    const links = within(alert).getAllByRole('link')
-    expect(links.length).toBeGreaterThanOrEqual(5)
-    expect(app.posts()).toHaveLength(0)
-    await user.click(links[0]!)
+    expect(await screen.findByText('Enter your company name.')).toBeInTheDocument()
+    expect(screen.queryByText('Please fix the following')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByLabelText('Company name')).toHaveFocus()
     expect(screen.getByLabelText('Company name')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Company name')).toHaveAccessibleDescription('Enter your company name.')
+    expect(screen.getByText('Enter your work email.')).toBeInTheDocument()
+    expect(screen.getByText('You need to accept the Terms of Service.')).toBeInTheDocument()
+    expect(app.posts()).toHaveLength(0)
   })
 
   it('the password checklist follows the BFF policy; the password is never in a URL or storage', async () => {

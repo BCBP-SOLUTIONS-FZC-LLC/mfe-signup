@@ -5,7 +5,6 @@ import type { FieldName, SignupDraft, SignupSession } from '../../../domain/enti
 import type { FieldFailures } from '../../../domain/rules/signup-rules'
 import type { Notice } from '../../../domain/machine/signupMachine'
 import { APP_ID } from '../../../shared/constants/app'
-import { ErrorSummary, type SummaryItem } from '../../components/ErrorSummary'
 import { labelClass } from '../../components/styles'
 import { useSignupServices } from '../../features/services'
 import { CardField } from './CardField'
@@ -36,7 +35,8 @@ export function FormPanel({ session, draft, fieldErrors, notice, retryAfterMs, r
   const t = useT(APP_ID)
   const { options } = useSignupServices()
   const msg = (f: FieldName) => (fieldErrors[f] ? fieldMessage(t, f, fieldErrors[f]) : undefined)
-  const items: SummaryItem[] = ORDER.filter((f) => fieldErrors[f]).map((f) => ({ fieldId: f, message: fieldMessage(t, f, fieldErrors[f]!) }))
+  // No summary box: each field says what is wrong under itself, and a failed submit moves focus to the first of them.
+  const firstInvalid = ORDER.find((f) => fieldErrors[f])
 
   // INVALID_STATE with retry_after_ms: submit stays off until it has elapsed (once per failed submit).
   const [elapsedFor, setElapsedFor] = useState<number>()
@@ -46,6 +46,12 @@ export function FormPanel({ session, draft, fieldErrors, notice, retryAfterMs, r
     const id = setTimeout(() => setElapsedFor(submitCount), retryAfterMs)
     return () => clearTimeout(id)
   }, [retryAfterMs, submitCount])
+
+  useEffect(() => {
+    if (firstInvalid) document.getElementById(firstInvalid)?.focus()
+    // Only a new submit moves focus (submitCount), never an edit that changes the errors.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitCount])
 
   const host = new URL(options.appBaseUrl).host
   const handle = (e: FormEvent) => {
@@ -61,7 +67,6 @@ export function FormPanel({ session, draft, fieldErrors, notice, retryAfterMs, r
             {notice.text ? <span className="block text-aura-muted">{notice.text}</span> : null}
           </p>
         ) : null}
-        <ErrorSummary title={t('form.summaryTitle')} items={items} focusKey={submitCount} />
 
         {options.paidEnabled ? (
           <fieldset className="flex flex-col gap-1">

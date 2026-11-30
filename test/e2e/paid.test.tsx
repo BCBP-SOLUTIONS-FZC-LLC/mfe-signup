@@ -57,9 +57,9 @@ describe('Subscribe now (SB-5)', () => {
     const app = renderApp({ options: PAID, scenario: 'paid' })
     const user = userEvent.setup()
     await fillPaid(app, user, { seats: '0', card: false })
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('At least 1 seat.')
-    expect(alert).toHaveTextContent('Complete your card details.')
+    expect(await screen.findByText('At least 1 seat.')).toBeInTheDocument()
+    expect(screen.getByText('Complete your card details.')).toBeInTheDocument()
+    expect(screen.queryByText('Please fix the following')).toBeNull()
     expect(app.posts()).toHaveLength(0)
   })
 

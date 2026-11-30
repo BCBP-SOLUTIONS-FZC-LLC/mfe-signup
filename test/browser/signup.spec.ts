@@ -111,7 +111,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.getByLabel('Company name')).toBeVisible()
     expect(await wcagViolations(page), 'form').toEqual([])
     await page.getByRole('button', { name: 'Start free trial' }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByText('Enter your company name.')).toBeVisible()
     expect(await wcagViolations(page), 'form with errors').toEqual([])
     await fill(page)
     await page.getByRole('button', { name: 'Start free trial' }).click()
