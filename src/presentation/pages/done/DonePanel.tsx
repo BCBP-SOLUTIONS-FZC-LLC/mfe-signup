@@ -15,7 +15,9 @@ export interface DoneProps {
 
 export function DonePanel({ kind, email, slug, emailVerificationSent, onStartAgain }: DoneProps) {
   const t = useT(APP_ID)
-  const { options } = useSignupServices()
+  const { options, browser } = useSignupServices()
+  // Framed by the sign-in page: leave the frame to sign in.
+  const target = browser.embedded() ? '_top' : undefined
   const ref = useFocusOnMount<HTMLHeadingElement>()
   const workspace = slug ? `${options.appBaseUrl}${options.workspacePathPrefix}${slug}/` : undefined
 
@@ -27,7 +29,7 @@ export function DonePanel({ kind, email, slug, emailVerificationSent, onStartAga
         </h2>
         {workspace ? <p className="text-sm">{t('done.paid.body', { url: workspace })}</p> : null}
         <div>
-          <a className={btnPrimary} href={workspace ?? options.signInUrl}>
+          <a className={btnPrimary} href={workspace ?? options.signInUrl} target={target}>
             {t('done.paid.signIn')}
           </a>
         </div>
@@ -42,7 +44,7 @@ export function DonePanel({ kind, email, slug, emailVerificationSent, onStartAga
         </h2>
         <p className="text-sm">{t('done.noEmail.body', { email })}</p>
         <div>
-          <a className={btnPrimary} href={options.signInUrl}>
+          <a className={btnPrimary} href={options.signInUrl} target={target}>
             {t('done.trial.goSignIn')}
           </a>
         </div>
@@ -57,7 +59,7 @@ export function DonePanel({ kind, email, slug, emailVerificationSent, onStartAga
       <p className="text-sm">{t('done.trial.body', { email })}</p>
       <p className="text-sm text-aura-muted">{t('done.trial.spam')}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <a className={btnOutline} href={options.signInUrl}>
+        <a className={btnOutline} href={options.signInUrl} target={target}>
           {t('done.trial.goSignIn')}
         </a>
         <button type="button" className={btnOutline} onClick={onStartAgain}>

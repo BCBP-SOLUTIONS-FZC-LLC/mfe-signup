@@ -72,7 +72,9 @@ describe('the document', () => {
     expect(d.get('default-src')).toEqual(["'none'"])
     expect(d.get('script-src')).toEqual(expect.arrayContaining(["'self'", 'https://challenges.cloudflare.com']))
     expect(d.get('frame-src')).toContain('https://challenges.cloudflare.com')
-    expect(d.get('frame-ancestors')).toEqual(["'none'"])
+    // Only the app origin may frame the page (the sign-in page's sign-up panel): one https origin, never * or 'self' alone.
+    expect(d.get('frame-ancestors')).toHaveLength(1)
+    expect(d.get('frame-ancestors')![0]).toMatch(/^https:\/\/[a-z0-9.-]+$/)
     expect(d.get('require-trusted-types-for')).toEqual(["'script'"])
     expect(d.get('trusted-types')).toContain('signup-third-party')
     expect(d.get('connect-src')).toContain("'self'")
@@ -86,7 +88,7 @@ describe('the document', () => {
 
   it('has the platform headers', () => {
     expect(doc.headers.get('x-content-type-options')).toBe('nosniff')
-    expect(doc.headers.get('x-frame-options')).toBe('DENY')
+    expect(doc.headers.get('x-frame-options'), 'frame-ancestors governs; X-Frame-Options cannot name an origin').toBeNull()
     expect(doc.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
     expect(doc.headers.get('server') ?? '').not.toMatch(/nginx\/\d/)
   })
@@ -160,7 +162,7 @@ describe.skipIf(image)('live deployment (LLD §15)', () => {
   it('carries a CSP (CloudFront) with Turnstile, Trusted Types and no framing', () => {
     const csp = doc.headers.get('content-security-policy') ?? ''
     expect(csp).toContain('https://challenges.cloudflare.com')
-    expect(csp).toContain("frame-ancestors 'none'")
+    expect(csp).toMatch(/frame-ancestors https:\/\/\S+/)
     expect(csp).toContain("require-trusted-types-for 'script'")
   })
   it('SB-1 answers 200 with a strict session cookie and no-store', async () => {

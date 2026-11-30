@@ -104,15 +104,18 @@ for header in \
   "Content-Security-Policy: default-src 'none'" \
   "script-src 'self' https://challenges.cloudflare.com" \
   "require-trusted-types-for 'script'" \
-  "frame-ancestors 'none'" \
+  "frame-ancestors https://" \
   "X-Content-Type-Options: nosniff" \
-  "X-Frame-Options: DENY" \
   "Referrer-Policy: strict-origin-when-cross-origin"; do
   if ! grep -qiF "${header}" <<<"${doc_headers}"; then
     echo "::error file=nginx/document-headers.conf,title=Security headers::The document is missing '${header}'"
     exit 1
   fi
 done
+if grep -qi '^X-Frame-Options:' <<<"${doc_headers}"; then
+  echo "::error file=nginx/document-headers.conf,title=Security headers::X-Frame-Options must not be set: frame-ancestors names the one origin that may frame the page"
+  exit 1
+fi
 if grep -qi 'js.stripe.com' <<<"${doc_headers}"; then
   echo "::error file=nginx/security.d/csp.conf,title=Security headers::The default image CSP must not allow Stripe (paid sign-up is off by default)"
   exit 1

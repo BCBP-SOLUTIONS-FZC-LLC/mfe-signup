@@ -221,3 +221,16 @@ describe('colour scheme', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
 })
+
+describe('embedded', () => {
+  it('is true inside a frame, false at the top, true when a cross-origin top refuses the comparison', () => {
+    const b = createBrowser()
+    expect(b.embedded()).toBe(false)
+    const top = Object.getOwnPropertyDescriptor(window, 'top')
+    Object.defineProperty(window, 'top', { value: {}, configurable: true })
+    expect(b.embedded()).toBe(true)
+    Object.defineProperty(window, 'top', { get: () => { throw new Error('cross-origin') }, configurable: true })
+    expect(b.embedded()).toBe(true)
+    if (top) Object.defineProperty(window, 'top', top)
+  })
+})

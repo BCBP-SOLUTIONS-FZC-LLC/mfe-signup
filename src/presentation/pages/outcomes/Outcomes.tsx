@@ -38,13 +38,13 @@ export function StartAgainPanel({ cause, onStartAgain }: { cause: StartAgainCaus
 /** A1.7 */
 export function EmailUnavailablePanel({ onDifferentEmail }: { onDifferentEmail(): void }) {
   const t = useT(APP_ID)
-  const { options } = useSignupServices()
+  const { options, browser } = useSignupServices()
   return (
     <div className="flex flex-col gap-3">
       <Heading text={t('outcomes.emailUnavailable')} />
       <p className="text-sm">{t('outcomes.email.body')}</p>
       <div className="flex flex-wrap gap-3">
-        <a className={btnOutline} href={options.signInUrl}>
+        <a className={btnOutline} href={options.signInUrl} target={browser.embedded() ? '_top' : undefined}>
           {t('common.signIn')}
         </a>
         <button type="button" className={btnPrimary} onClick={onDifferentEmail}>

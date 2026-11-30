@@ -40,6 +40,6 @@ createServer((req, res) => {
   const path = isFile ? file : spa ? join(ROOT, 'index.html') : undefined
   if (!path) return void res.writeHead(404).end()
   const headers = { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'x-content-type-options': 'nosniff' }
-  if (path.endsWith('.html')) Object.assign(headers, { 'content-security-policy': policy, 'x-frame-options': 'DENY', 'cache-control': 'no-cache' })
+  if (path.endsWith('.html')) Object.assign(headers, { 'content-security-policy': policy, 'cache-control': 'no-cache' })
   res.writeHead(200, headers).end(readFileSync(path))
 }).listen(PORT, 'localhost', () => console.log(`browser suite server on http://localhost:${PORT}`))

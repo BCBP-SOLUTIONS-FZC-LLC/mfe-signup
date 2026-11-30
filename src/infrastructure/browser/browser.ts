@@ -27,6 +27,13 @@ export function createBrowser(): BrowserPort {
         return false
       }
     },
+    embedded() {
+      try {
+        return window.self !== window.top
+      } catch {
+        return true // a cross-origin top refuses the comparison: that is a frame
+      }
+    },
     query() {
       const q = new URLSearchParams(window.location.search)
       return { plan: q.get('plan'), mode: q.get('mode') }

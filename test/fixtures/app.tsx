@@ -49,6 +49,7 @@ export interface AppOptions {
   captchaFails?: boolean
   payment?: Partial<PaymentPort>
   query?: { plan: string | null; mode: string | null }
+  embedded?: boolean
   now?: () => number
 }
 
@@ -114,6 +115,7 @@ export function createHarness(o: AppOptions = {}) {
       guardUnload: (on) => void rec.unload.push(on),
       onPageHide: (cb) => (rec.hide.push(cb), () => undefined),
       copy: (text) => (rec.copied.push(text), Promise.resolve(true)),
+      embedded: () => o.embedded ?? false,
       query: () => o.query ?? { plan: null, mode: null },
     },
     clock: { now: o.now ?? (() => clock) },
