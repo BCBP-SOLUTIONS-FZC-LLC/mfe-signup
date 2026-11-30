@@ -2,7 +2,7 @@
 // case-insensitively; a server `detail` is only kept where the spec makes it the content (SLUG_TAKEN
 // message, 400 sentence). The SDK ApiClient does not expose response headers, so a rate limit's wait
 // comes from the `retry_after_seconds` extension, else DEFAULT_RETRY_SECONDS (docs/lld-deviations.md #13).
-import { AbortedError, isProblemError, NetworkError, TimeoutError, type ProblemError } from '@bcbp-solutions-fzc-llc/frontend-sdk/problem'
+import { AbortedError, isProblemError, NetworkError, TimeoutError, toFieldErrorMap, type ProblemError } from '@bcbp-solutions-fzc-llc/frontend-sdk/problem'
 import type { ProblemReader } from '../../application/ports/problems'
 import type { SignupOutcome } from '../../domain/entities/SignupOutcome'
 import type { FailureReason } from '../../domain/events/signup-events'
@@ -14,19 +14,13 @@ export const MAX_INVALID_STATE_RETRY_MS = 10_000
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined)
 
-function fieldMap(p: ProblemError): Record<string, string[]> {
-  const out: Record<string, string[]> = {}
-  for (const e of p.validationErrors ?? []) (out[e.field] ??= []).push(e.message)
-  return out
-}
-
 function classifyProblem(p: ProblemError): SignupOutcome {
   const code = p.errorCode?.toUpperCase()
   const ext = p.extensions
   switch (p.status) {
     case 400:
       if (str(ext.current_version)) return { kind: 'staleTerms', currentVersion: str(ext.current_version) }
-      return { kind: 'validation', detail: p.detail, fieldErrors: fieldMap(p) }
+      return { kind: 'validation', detail: p.detail, fieldErrors: toFieldErrorMap(p) }
     case 401:
       return { kind: 'sessionEnded', code: 'SESSION_EXPIRED' }
     case 403:
