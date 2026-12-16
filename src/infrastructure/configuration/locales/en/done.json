@@ -1,0 +1,12 @@
+{
+  "done.trial.title": "Check your email",
+  "done.trial.body": "We've sent a link to {email}. Open it to verify your address and sign in.",
+  "done.trial.spam": "Didn't get it? Check spam, or wait a few minutes.",
+  "done.trial.wrongEmail": "Wrong email? Start again",
+  "done.trial.goSignIn": "Go to sign in",
+  "done.noEmail.title": "Your workspace is being created",
+  "done.noEmail.body": "We couldn't send the verification email just now. Go to sign in with {email} — you'll be asked to verify then.",
+  "done.paid.title": "Your workspace is ready",
+  "done.paid.body": "Sign in at {url}",
+  "done.paid.signIn": "Sign in"
+}

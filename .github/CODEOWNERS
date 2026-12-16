@@ -1,0 +1,10 @@
+# Default: every file requires review from the mfe-signup team.
+* @BCBP-SOLUTIONS-FZC-LLC/mfe-signup
+
+# Workflow and release automation changes require explicit sign-off.
+.github/workflows/ @BCBP-SOLUTIONS-FZC-LLC/mfe-signup
+.github/dependabot.yml @BCBP-SOLUTIONS-FZC-LLC/mfe-signup
+
+# Image and static-host config.
+Dockerfile @BCBP-SOLUTIONS-FZC-LLC/mfe-signup
+nginx/ @BCBP-SOLUTIONS-FZC-LLC/mfe-signup

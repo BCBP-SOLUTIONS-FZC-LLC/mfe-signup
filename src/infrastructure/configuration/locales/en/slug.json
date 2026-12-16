@@ -1,0 +1,9 @@
+{
+  "slug.title": "Choose another workspace address",
+  "slug.chips": "Suggestions",
+  "slug.field": "Another address",
+  "slug.tries": "{n, plural, one {# try left} other {# tries left}}",
+  "slug.continue": "Continue",
+  "slug.checking": "Checking…",
+  "slug.default": "That address is taken. Choose another one."
+}

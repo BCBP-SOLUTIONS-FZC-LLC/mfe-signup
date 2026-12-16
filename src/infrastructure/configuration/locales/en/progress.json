@@ -1,0 +1,9 @@
+{
+  "progress.submitting.title": "Creating your workspace…",
+  "progress.submitting.slow": "Still working…",
+  "progress.provisioning.title": "Setting up your workspace…",
+  "progress.provisioning.longer": "This is taking a little longer than usual",
+  "progress.provisioning.close": "Still working. You can close this page — we'll email {email} when your workspace is ready.",
+  "progress.payment.title": "Confirming your card…",
+  "progress.payment.body": "Your bank may ask you to confirm the payment."
+}
