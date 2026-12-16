@@ -1,7 +1,9 @@
 // A tiny static server for the browser suite: dist/ with the sign-up CSP (from nginx/security.d/csp.conf, the
 // same file the image ships) and Trusted Types enforced, the SPA rule, and the Swagger-shaped mock BFF on
 // /api/v1/signup. `upgrade-insecure-requests` is left out because the suite runs on plain http://localhost;
-// every other directive is the image's. MOCK_BFF_SCENARIO picks the BFF scenario.
+// every other directive is the image's. For the same reason the session cookie loses `Secure` here: WebKit
+// refuses a Secure cookie on http://localhost (Chromium and Firefox accept it), and the sign-up would lose its
+// session. The mock and the real BFF keep it. MOCK_BFF_SCENARIO picks the BFF scenario.
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize } from 'node:path'
@@ -30,7 +32,9 @@ createServer((req, res) => {
     req.on('end', () => {
       const text = Buffer.concat(chunks).toString('utf8')
       const r = handle({ method: req.method, path: req.url, headers: req.headers, body: text ? JSON.parse(text) : undefined }, state, scenario)
-      res.writeHead(r.status, r.headers).end(r.body === undefined ? undefined : JSON.stringify(r.body))
+      const headers = { ...r.headers }
+      if (typeof headers['set-cookie'] === 'string') headers['set-cookie'] = headers['set-cookie'].replace('; Secure', '')
+      res.writeHead(r.status, headers).end(r.body === undefined ? undefined : JSON.stringify(r.body))
     })
     return
   }
