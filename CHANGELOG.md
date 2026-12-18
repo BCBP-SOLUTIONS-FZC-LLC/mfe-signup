@@ -8,6 +8,11 @@ All notable changes to this app are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed - 2026-12-18 - flat violet button, in the same look as the shell
+
+- The "Start a free trial" button is flat `#8558ec` *(was a pink-to-violet gradient)*: `#8b5cf6` gives white 12px text 4.23:1, under the 4.5:1 AA needs, and axe cannot measure a gradient; `#8558ec` is the same colour 4% darker, at 4.56:1.
+- `tailwind.config.js` is the same file as in every other app (synced from web-shell). The page keeps its own tokens and daisyUI: it runs on its own origin and cannot read the shell's CSS.
+
 ### Changed (2026-11-30)
 
 - **Sign-in page look:** the brand logo and BCBP / SOLUTIONS logotype on top, the sign-in page's theme (white panel, grey capital labels, pink focus ring, gradient button, purple links; one light theme), and the password's show/hide control is an eye icon inside the box. Image budget raised from 45 to 95 KB for the 42 KB logo (copied from web-shell).

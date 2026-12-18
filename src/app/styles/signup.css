@@ -1,5 +1,5 @@
 /* The sign-in page's look (web-shell LoginPage): a white panel, dark ink, grey labels and borders, the brand's pink
-   focus ring and gradient button, purple links. Overrides the Aura tokens after aura.css, in the one theme this page
+   focus ring and violet button, purple links. Overrides the Aura tokens after aura.css, in the one theme this page
    has (the sign-in page is light only, so this page does not follow the browser's colour scheme). */
 :root,
 html[data-theme='light'],
